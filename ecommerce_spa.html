@@ -1,0 +1,391 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--surface-0);color:var(--text-primary);min-height:100vh}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+nav{background:var(--surface-2);border-bottom:0.5px solid var(--border);padding:0 1.5rem;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.nav-logo{font-size:17px;font-weight:500;color:var(--text-primary);cursor:pointer}
+.nav-logo span{color:var(--text-accent)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.cart-btn{background:none;border:0.5px solid var(--border-strong);border-radius:var(--radius);padding:6px 14px;cursor:pointer;font-size:13px;color:var(--text-primary);display:flex;align-items:center;gap:6px;transition:background 0.15s}
+.cart-btn:hover{background:var(--surface-1)}
+.cart-badge{background:var(--fill-accent);color:var(--on-accent);border-radius:999px;font-size:11px;font-weight:500;padding:1px 6px;min-width:18px;text-align:center}
+.page{display:none}
+.page.active{display:block}
+
+/* Listing */
+.listing-header{padding:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.listing-header h1{font-size:20px;font-weight:500}
+.listing-header p{font-size:13px;color:var(--text-muted);margin-top:2px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 12px;min-width:220px}
+.search-bar input{border:none;background:transparent;font-size:13px;color:var(--text-primary);outline:none;width:100%}
+.search-bar i{color:var(--text-muted);font-size:16px}
+.category-bar{padding:0 1.5rem 1rem;display:flex;gap:8px;flex-wrap:wrap}
+.cat-chip{background:var(--surface-1);border:0.5px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;color:var(--text-secondary);transition:all 0.15s;white-space:nowrap}
+.cat-chip:hover{border-color:var(--border-accent);color:var(--text-accent)}
+.cat-chip.active{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;padding:0 1.5rem 2rem}
+.product-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color 0.15s,transform 0.1s}
+.product-card:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.product-card img{width:100%;height:160px;object-fit:contain;background:var(--surface-1);padding:12px}
+.product-card-body{padding:12px}
+.product-card-body h3{font-size:13px;font-weight:500;line-height:1.4;margin-bottom:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.product-card-body .cat{font-size:11px;color:var(--text-muted);text-transform:capitalize;margin-bottom:6px}
+.product-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.price{font-size:15px;font-weight:500;color:var(--text-primary)}
+.rating{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:3px}
+.rating i{color:#f59e0b;font-size:12px}
+.add-btn{background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);padding:5px 10px;font-size:12px;cursor:pointer;transition:opacity 0.15s}
+.add-btn:hover{opacity:0.85}
+
+/* Loading skeleton */
+.skeleton{background:var(--surface-1);border-radius:4px;animation:shimmer 1.4s infinite}
+@keyframes shimmer{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Product detail */
+.detail-back{padding:1rem 1.5rem 0;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);cursor:pointer;background:none;border:none}
+.detail-back:hover{color:var(--text-primary)}
+.detail-wrap{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:1.5rem;max-width:900px;margin:0 auto}
+.detail-img-wrap{background:var(--surface-1);border-radius:12px;border:0.5px solid var(--border);padding:2rem;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.detail-img-wrap img{width:100%;max-height:320px;object-fit:contain}
+.detail-info{display:flex;flex-direction:column;gap:12px}
+.detail-info .cat{font-size:12px;color:var(--text-muted);text-transform:capitalize;letter-spacing:0.5px}
+.detail-info h2{font-size:22px;font-weight:500;line-height:1.3}
+.detail-info .brand{font-size:13px;color:var(--text-secondary)}
+.detail-price-row{display:flex;align-items:baseline;gap:10px;margin:4px 0}
+.detail-price{font-size:26px;font-weight:500}
+.detail-og{font-size:14px;color:var(--text-muted);text-decoration:line-through}
+.detail-discount{background:var(--bg-success);color:var(--text-success);font-size:12px;padding:2px 8px;border-radius:var(--radius)}
+.detail-rating{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary)}
+.stars{color:#f59e0b;font-size:14px}
+.detail-desc{font-size:14px;color:var(--text-secondary);line-height:1.7;border-top:0.5px solid var(--border);padding-top:12px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--surface-1);border:0.5px solid var(--border);border-radius:999px;padding:3px 10px;font-size:11px;color:var(--text-muted)}
+.detail-actions{display:flex;gap:10px;margin-top:8px}
+.qty-ctrl{display:flex;align-items:center;border:0.5px solid var(--border-strong);border-radius:var(--radius);overflow:hidden}
+.qty-ctrl button{background:none;border:none;padding:8px 12px;cursor:pointer;font-size:16px;color:var(--text-primary);transition:background 0.1s}
+.qty-ctrl button:hover{background:var(--surface-1)}
+.qty-ctrl span{padding:0 12px;font-size:14px;font-weight:500;min-width:36px;text-align:center}
+.btn-primary{background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);padding:10px 22px;font-size:14px;cursor:pointer;flex:1;transition:opacity 0.15s}
+.btn-primary:hover{opacity:0.85}
+.stock-badge{font-size:12px;padding:3px 10px;border-radius:var(--radius)}
+.in-stock{background:var(--bg-success);color:var(--text-success)}
+.low-stock{background:var(--bg-warning);color:var(--text-warning)}
+.out-stock{background:var(--bg-danger);color:var(--text-danger)}
+
+/* Cart */
+.cart-wrap{max-width:900px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start}
+.cart-title{font-size:20px;font-weight:500;margin-bottom:1rem}
+.cart-empty{text-align:center;padding:3rem;color:var(--text-muted)}
+.cart-empty i{font-size:48px;display:block;margin-bottom:12px}
+.cart-items{display:flex;flex-direction:column;gap:10px}
+.cart-item{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center}
+.cart-item img{width:72px;height:72px;object-fit:contain;background:var(--surface-1);border-radius:8px;padding:6px;flex-shrink:0}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-info h4{font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cart-item-info .brand{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.cart-item-info .item-price{font-size:14px;font-weight:500;margin-top:4px}
+.cart-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.remove-btn{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px}
+.remove-btn:hover{color:var(--text-danger)}
+.item-qty{display:flex;align-items:center;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.item-qty button{background:none;border:none;padding:4px 8px;cursor:pointer;font-size:14px;color:var(--text-secondary)}
+.item-qty button:hover{background:var(--surface-1)}
+.item-qty span{padding:0 8px;font-size:13px;font-weight:500;min-width:28px;text-align:center}
+.summary-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;position:sticky;top:60px}
+.summary-card h3{font-size:16px;font-weight:500;margin-bottom:1rem;padding-bottom:10px;border-bottom:0.5px solid var(--border)}
+.summary-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text-secondary)}
+.summary-row.total{font-size:15px;font-weight:500;color:var(--text-primary);padding-top:10px;border-top:0.5px solid var(--border);margin-top:6px}
+.summary-row.savings{color:var(--text-success)}
+.checkout-btn{background:var(--fill-accent);color:var(--on-accent);border:none;border-radius:var(--radius);width:100%;padding:11px;font-size:14px;cursor:pointer;margin-top:14px;transition:opacity 0.15s}
+.checkout-btn:hover{opacity:0.85}
+.checkout-btn:disabled{opacity:0.4;cursor:not-allowed}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface-3);border:0.5px solid var(--border);border-radius:var(--radius);padding:10px 16px;font-size:13px;z-index:100;transform:translateY(60px);opacity:0;transition:all 0.25s;box-shadow:0 4px 16px rgba(0,0,0,0.12)}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:640px){.detail-wrap,.cart-wrap{grid-template-columns:1fr}.products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+
+<h2 class="sr-only">E-commerce app with product listing, product detail, and shopping cart pages</h2>
+
+<div class="toast" id="toast"></div>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('listing')">Shop<span>.</span></div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="showPage('cart')">
+      <i class="ti ti-shopping-cart" aria-hidden="true"></i>
+      Cart
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Listing Page -->
+<div id="page-listing" class="page active">
+  <div class="listing-header">
+    <div>
+      <h1>All Products</h1>
+      <p id="product-count">Loading products...</p>
+    </div>
+    <div class="search-bar">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="Search products..." id="search-input" oninput="filterProducts()">
+    </div>
+  </div>
+  <div class="category-bar" id="category-bar"></div>
+  <div class="products-grid" id="products-grid"></div>
+</div>
+
+<!-- Product Detail Page -->
+<div id="page-detail" class="page">
+  <button class="detail-back" onclick="showPage('listing')">
+    <i class="ti ti-arrow-left" aria-hidden="true"></i> Back to products
+  </button>
+  <div class="detail-wrap" id="detail-wrap"></div>
+</div>
+
+<!-- Cart Page -->
+<div id="page-cart" class="page">
+  <div class="cart-wrap">
+    <div>
+      <h2 class="cart-title">Your cart</h2>
+      <div id="cart-items-list"></div>
+    </div>
+    <div class="summary-card">
+      <h3>Bill summary</h3>
+      <div id="bill-summary"></div>
+      <button class="checkout-btn" id="checkout-btn" onclick="checkout()">Proceed to checkout</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allProducts = [];
+let cart = {};
+let activeCategory = 'all';
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(p==='cart') renderCart();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function stars(r){
+  let s='';
+  for(let i=1;i<=5;i++) s+=`<span style="color:${i<=Math.round(r)?'#f59e0b':'var(--border-strong)'}">★</span>`;
+  return s;
+}
+
+function stockBadge(stock,avail){
+  if(!avail||stock===0) return '<span class="stock-badge out-stock">Out of stock</span>';
+  if(stock<10) return `<span class="stock-badge low-stock">Low stock (${stock} left)</span>`;
+  return '<span class="stock-badge in-stock">In stock</span>';
+}
+
+async function loadProducts(){
+  const grid=document.getElementById('products-grid');
+  grid.innerHTML=Array(12).fill(`<div class="product-card"><div class="skeleton" style="height:160px"></div><div style="padding:12px"><div class="skeleton" style="height:12px;margin-bottom:8px;width:80%"></div><div class="skeleton" style="height:12px;width:60%"></div></div></div>`).join('');
+  try{
+    const r=await fetch('https://dummyjson.com/products?limit=194');
+    const d=await r.json();
+    allProducts=d.products;
+    document.getElementById('product-count').textContent=`${allProducts.length} products`;
+    buildCategories();
+    renderProducts(allProducts);
+  }catch(e){
+    grid.innerHTML='<p style="color:var(--text-muted);padding:2rem">Failed to load products. Please try again.</p>';
+  }
+}
+
+function buildCategories(){
+  const cats=['all',...new Set(allProducts.map(p=>p.category))].slice(0,12);
+  const bar=document.getElementById('category-bar');
+  bar.innerHTML=cats.map(c=>`<button class="cat-chip${c==='all'?' active':''}" onclick="setCategory('${c}')">${c==='all'?'All':c}</button>`).join('');
+}
+
+function setCategory(c){
+  activeCategory=c;
+  document.querySelectorAll('.cat-chip').forEach(el=>{
+    el.classList.toggle('active',el.textContent.toLowerCase()===(c==='all'?'all':c));
+  });
+  filterProducts();
+}
+
+function filterProducts(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  let items=allProducts;
+  if(activeCategory!=='all') items=items.filter(p=>p.category===activeCategory);
+  if(q) items=items.filter(p=>p.title.toLowerCase().includes(q)||p.description.toLowerCase().includes(q));
+  document.getElementById('product-count').textContent=`${items.length} products`;
+  renderProducts(items);
+}
+
+function renderProducts(items){
+  const grid=document.getElementById('products-grid');
+  if(!items.length){grid.innerHTML='<p style="color:var(--text-muted);padding:2rem;grid-column:1/-1">No products found.</p>';return;}
+  grid.innerHTML=items.map(p=>`
+    <div class="product-card" onclick="showDetail(${p.id})">
+      <img src="${p.thumbnail}" alt="${p.title}" loading="lazy">
+      <div class="product-card-body">
+        <div class="cat">${p.category}</div>
+        <h3>${p.title}</h3>
+        <div class="product-card-footer">
+          <span class="price">$${p.price.toFixed(2)}</span>
+          <span class="rating"><i class="ti ti-star-filled" aria-hidden="true" style="color:#f59e0b;font-size:12px"></i>${p.rating.toFixed(1)}</span>
+        </div>
+        <button class="add-btn" style="width:100%;margin-top:8px" onclick="event.stopPropagation();addToCart(${p.id},'${p.title.replace(/'/g,"\\'")}',${p.price},'${p.thumbnail}','${p.brand||p.category}')">
+          <i class="ti ti-plus" aria-hidden="true"></i> Add to cart
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function showDetail(id){
+  showPage('detail');
+  const wrap=document.getElementById('detail-wrap');
+  wrap.innerHTML='<div class="skeleton" style="aspect-ratio:1;border-radius:12px"></div><div style="display:flex;flex-direction:column;gap:12px"><div class="skeleton" style="height:20px;width:60%"></div><div class="skeleton" style="height:32px"></div><div class="skeleton" style="height:16px;width:40%"></div><div class="skeleton" style="height:80px"></div></div>';
+  try{
+    const r=await fetch(`https://dummyjson.com/products/${id}`);
+    const p=await r.json();
+    const orig=(p.price/(1-p.discountPercentage/100)).toFixed(2);
+    const qty=cart[p.id]?cart[p.id].qty:1;
+    wrap.innerHTML=`
+      <div class="detail-img-wrap">
+        <img src="${p.images&&p.images[0]?p.images[0]:p.thumbnail}" alt="${p.title}">
+      </div>
+      <div class="detail-info">
+        <div class="cat">${p.category}</div>
+        <h2>${p.title}</h2>
+        <div class="brand">by ${p.brand||p.category}</div>
+        <div class="detail-price-row">
+          <span class="detail-price">$${p.price.toFixed(2)}</span>
+          <span class="detail-og">$${orig}</span>
+          <span class="detail-discount">${Math.round(p.discountPercentage)}% off</span>
+        </div>
+        <div class="detail-rating"><span class="stars">${stars(p.rating)}</span>${p.rating.toFixed(1)} · ${p.reviews?p.reviews.length:0} reviews</div>
+        ${stockBadge(p.stock,p.availabilityStatus!=='Out of Stock')}
+        <p class="detail-desc">${p.description}</p>
+        <div class="detail-tags">${(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="detail-actions">
+          <div class="qty-ctrl">
+            <button onclick="changeDetailQty(${p.id},-1)">−</button>
+            <span id="detail-qty">${qty}</span>
+            <button onclick="changeDetailQty(${p.id},1)">+</button>
+          </div>
+          <button class="btn-primary" onclick="addToCartDetail(${p.id},'${p.title.replace(/'/g,"\\'")}',${p.price},'${p.thumbnail}','${p.brand||p.category}')">
+            <i class="ti ti-shopping-cart" aria-hidden="true"></i> Add to cart
+          </button>
+        </div>
+      </div>
+    `;
+  }catch(e){
+    wrap.innerHTML='<p style="color:var(--text-muted)">Failed to load product.</p>';
+  }
+}
+
+let detailQty=1;
+function changeDetailQty(id,d){
+  detailQty=Math.max(1,detailQty+d);
+  const el=document.getElementById('detail-qty');
+  if(el) el.textContent=detailQty;
+}
+
+function addToCartDetail(id,title,price,img,brand){
+  const qty=parseInt(document.getElementById('detail-qty').textContent)||1;
+  if(cart[id]){cart[id].qty+=qty;}
+  else{cart[id]={id,title,price,img,brand,qty};}
+  updateBadge();
+  showToast(`${qty}× added to cart`);
+}
+
+function addToCart(id,title,price,img,brand){
+  if(cart[id]){cart[id].qty+=1;}
+  else{cart[id]={id,title,price,img,brand,qty:1};}
+  updateBadge();
+  showToast('Added to cart');
+}
+
+function updateBadge(){
+  const total=Object.values(cart).reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cart-badge').textContent=total;
+}
+
+function changeQty(id,d){
+  if(!cart[id]) return;
+  cart[id].qty=Math.max(1,cart[id].qty+d);
+  renderCart();
+}
+
+function removeItem(id){
+  delete cart[id];
+  updateBadge();
+  renderCart();
+}
+
+function renderCart(){
+  const items=Object.values(cart);
+  const list=document.getElementById('cart-items-list');
+  const bill=document.getElementById('bill-summary');
+  const btn=document.getElementById('checkout-btn');
+  if(!items.length){
+    list.innerHTML=`<div class="cart-empty"><i class="ti ti-shopping-cart" aria-hidden="true"></i><p style="font-size:15px;font-weight:500;margin-bottom:6px">Your cart is empty</p><p style="font-size:13px">Browse products and add some items.</p><button class="btn-primary" style="display:inline-block;margin-top:14px;max-width:180px" onclick="showPage('listing')">Browse products</button></div>`;
+    bill.innerHTML='<div class="summary-row"><span>Subtotal</span><span>$0.00</span></div>';
+    btn.disabled=true;
+    return;
+  }
+  btn.disabled=false;
+  list.innerHTML='<div class="cart-items">'+items.map(item=>`
+    <div class="cart-item">
+      <img src="${item.img}" alt="${item.title}">
+      <div class="cart-item-info">
+        <h4>${item.title}</h4>
+        <div class="brand">${item.brand}</div>
+        <div class="item-price">$${(item.price*item.qty).toFixed(2)}</div>
+      </div>
+      <div class="cart-item-right">
+        <button class="remove-btn" onclick="removeItem(${item.id})" aria-label="Remove"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        <div class="item-qty">
+          <button onclick="changeQty(${item.id},-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${item.id},1)">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('')+'</div>';
+
+  const subtotal=items.reduce((a,c)=>a+c.price*c.qty,0);
+  const tax=subtotal*0.18;
+  const shipping=subtotal>50?0:5.99;
+  const total=subtotal+tax+shipping;
+  const savings=items.reduce((a,c)=>{
+    const orig=c.price/0.85;
+    return a+(orig-c.price)*c.qty;
+  },0);
+
+  bill.innerHTML=`
+    <div class="summary-row"><span>Subtotal (${items.reduce((a,c)=>a+c.qty,0)} items)</span><span>$${subtotal.toFixed(2)}</span></div>
+    <div class="summary-row savings"><span>You save</span><span>−$${savings.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Tax (18%)</span><span>$${tax.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Shipping</span><span>${shipping===0?'<span style="color:var(--text-success)">Free</span>':'$'+shipping.toFixed(2)}</span></div>
+    <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+    ${shipping>0?'<p style="font-size:11px;color:var(--text-muted);margin-top:6px">Add $'+(50-subtotal).toFixed(2)+' more for free shipping</p>':''}
+  `;
+}
+
+function checkout(){
+  showToast('🎉 Order placed successfully!');
+  cart={};
+  updateBadge();
+  setTimeout(()=>renderCart(),300);
+}
+
+loadProducts();
+detailQty=1;
+</script>
